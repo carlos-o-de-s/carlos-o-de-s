@@ -6,3 +6,7 @@ Thumbs.db
 
 # Personal notes for Claude Code sessions (not published)
 CLAUDE.local.md
+.claude/settings.local.json
+
+# ChambIAndo demo video: too big for GitHub (>100 MB); host it on YouTube instead
+CS-Math-Projects/ChambIAndo/images/*.mp4
