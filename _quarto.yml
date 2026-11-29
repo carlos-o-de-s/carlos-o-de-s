@@ -81,6 +81,8 @@ website:
           href: Systems-Controls-Projects/Zipline-Speed-Optimization/index.qmd
       - text: CS & Math Projects
         menu:
+        - text: "ChambIAndo (E190BO Final)"
+          href: CS-Math-Projects/ChambIAndo/index.qmd
         - text: AI Image Depth Perception
           href: CS-Math-Projects/AI-Image-Depth-Perception/index.qmd
         - text: Best Route Using ML

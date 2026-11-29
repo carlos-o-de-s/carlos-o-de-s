@@ -1,0 +1,101 @@
+---
+title: "ChambIAndo"
+subtitle: "One Extended Resume, checked line by line, turned into a tailored resume, cover letter, pitch and interview practice for every job you apply to"
+description: "ChambIAndo helps technical job seekers tailor resumes, cover letters and pitches from one Extended Resume, with an AI that never invents experience."
+---
+
+::: {.callout-tip appearance="simple" icon=false title="At a glance"}
+- **What it is:** a web app that helps students and early-career people with technical backgrounds apply to jobs. You keep one long **Extended Resume**, and the app turns it into a tailored resume, cover letter, elevator pitch and interview practice for each job.
+- **Who it's for:** technical job seekers who apply to many jobs, especially people without industry connections.
+- **The rule it never breaks:** every AI-written line points back to something you wrote, and nothing changes until you accept it.
+- **Built with:** React + Vite, FastAPI, and a large language model (LLM) through Glassroom.
+- **Course:** E190BO final project, Harvey Mudd College.
+:::
+
+## Demo video
+
+{{< video https://youtu.be/DJZGS19IIK4 title="Video: demo of ChambIAndo, from the Extended Resume to tailored job material" >}}
+
+## The problem
+
+Applicants tailor every resume and cover letter by hand and research each company, which takes a long time. A one-page resume also undersells what they can really do: there's no room for most of what they've built. People without industry connections feel this most, because their application materials are all they have to go on.
+
+> "It could had provided me lots of flexibility when I was applying for jobs. Flexible curriculums, adaptative profile and automated cover letters that I usually didn't want to do at all because of how time consuming they could be."
+>
+> — Purdue master's student
+
+## How it works
+
+1. **Build your Extended Resume once.** Upload an old resume (PDF, Word or text) or type your experience. It can be longer than one page. The app splits it into separate points, and you check each one before it's saved.
+2. **Add a job.** Paste a job description or find one with the built-in job search. The app shows how well your points match it.
+3. **Get the material for that job.** A one-page tailored resume, a cover letter in your own voice, an elevator pitch to practice out loud, and a mock interview with feedback on each answer.
+
+![The AI review of the Extended Resume: a score, a summary, and a flag for each problem with an "AI rewrite" button](images/AIResumeReview.png){fig-alt="ChambIAndo's Extended Resume page on the AI review tab. It shows a score of 78/100 with 14 open flags, a short summary of the resume's strengths and weaknesses, and a high-priority grammar flag saying bullet 21 cuts off mid-sentence, with a box to add missing details and Edit and AI rewrite buttons. A side panel offers a LanguageTool spelling and grammar check and explains that nothing changes until the user saves."}
+
+![The Resume Builder: a tailored one-page resume, page fit, and downloads in six formats](images/ResumeBuilder.png){fig-alt="ChambIAndo's Resume Builder showing a tailored resume with experience, projects and skills sections. The side panel has download buttons for PDF, Word, Markdown, LaTeX, plain text and HTML, a button to write a cover letter for Texas Instruments, and a page-fit meter reading 100% of 1 page with layout options: auto-fit, compact (83%), balanced (98%) and comfortable (1.17 pages)."}
+
+![Checking a portfolio site: the AI reads the picked pages and PageSpeed Insights adds speed and accessibility issues](images/PortfolioCheck.png){fig-alt="ChambIAndo's Portfolio and LinkedIn page. On the left, a list of this portfolio's pages to pick (12 of 12 picked, 187 pages left today) and a report scoring the site 82 overall, 88 for content, 75 for matching the resume, with 0 broken links, plus a summary noting resume roles missing from the site. On the right, Google PageSpeed findings such as low color contrast, headings out of order, cache lifetimes and render-blocking requests."}
+
+### What the AI does
+
+A template can't read a job posting and decide which of your many bullet points matter for it, and a plain keyword match can't ask you a follow-up question. The large language model does both:
+
+- **Picks and rewords your points for each job**, and every line it writes lists the points it came from, so you can see where each claim comes from.
+- **Interviews you about your experience** (the Resume Interview) and proposes better or new bullet points from your answers.
+- **Writes cover letters in your voice**, using your writing samples, your resume and your own answers about the company.
+- **Gives feedback** on your elevator pitch, your mock interview answers, your portfolio site and your LinkedIn profile.
+
+It is not allowed to invent experience. If a rewrite has a number that isn't in your own material, the app rejects it. Names and tools you never mentioned get a "⚠ Check" flag for you to confirm. AI suggestions sit as proposals until you accept them.
+
+## How it got here
+
+I started ChambIAndo after attending SHPE 2026, where I realized that resume tailoring and the other parts of a job application (cover letters, elevator pitches, interview practice) are a lot of repeated work that AI could make much faster.
+
+My first sketch was a job board: a list of jobs with their descriptions, each marked with how well I fit it, and side tabs for my resume, portfolio, interview practice and cover letters.
+
+![My first sketch of the app: a job list with fit labels and tabs for each part of an application](images/FirstDrawing.png){width="55%" fig-alt="Hand-made sketch of the app. A placeholder 'Insert App name' title sits above a large box labeled 'jobs in here with descriptions', showing one example job (Mechanical Engineer, NASA JPL, 80-100k, entry level) with fit labels 'May need more Experience' in yellow and 'GREAT FIT!' in green. Down the left side are tabs: Resume, Portfolio, Practice interview and cover letters."}
+
+My first prototype, built early in the project and much older than the screenshots in [How it works](#how-it-works), moved the center of the app from the jobs to the **Extended Resume**: one long resume that every tailored resume is built from, with the AI picking the most relevant points for each job. That idea stayed all the way to the version I shipped.
+
+![The dashboard in my first prototype, an early version filled with sample data](images/FirstPrototypeDashboard.png){fig-alt="Dashboard from the first ChambIAndo prototype, filled with sample data. A 'resume pipeline' shows an Extended Resume card with an arrow labeled 'AI picks the most relevant points' leading to three tailored resumes for sample internships, each with a match percentage and a count of verified lines. Below are panels for most-used points, points never used on a resume, and next steps such as verifying lines and practicing a 30-second pitch. A sidebar lists Dashboard, Extended Resume, Resume Interview, Portfolio Site, Job Targets, Resume Builder, Cover Letter, Elevator Pitch and Mock Interview."}
+
+## How it's built
+
+::: {role="img" aria-label="Diagram: the browser (React frontend) talks only to the FastAPI backend. The backend stores data in a database (SQLite or Postgres), sends all AI requests through one module to an LLM through Glassroom, and calls outside APIs: LanguageTool for grammar, Google PageSpeed Insights for portfolio sites, job search APIs, and an optional AI-writing check (Sapling or GPTZero). In the browser, the Web Speech API handles dictation and reading aloud."}
+```{mermaid}
+%%| fig-cap: "How ChambIAndo's parts connect"
+flowchart TD
+  B["Browser<br/>React + Vite"] -->|"/api only"| API["FastAPI backend"]
+  API --> DB[("SQLite / Postgres")]
+  API --> LLM["llm.py<br/>(the only AI module)"]
+  LLM --> C["Glassroom<br/>(LLM)"]
+  API --> EXT["LanguageTool · PageSpeed Insights<br/>job search · Sapling / GPTZero"]
+  B -.-> SP["Web Speech API<br/>(in the browser)"]
+```
+:::
+
+- **Frontend:** React 18 + Vite, plain CSS. The browser only ever talks to the app's own `/api`; it never calls the AI or outside services directly.
+- **Backend:** Python, FastAPI and SQLModel, with SQLite in development and Postgres in Docker. Resumes are filled into templates (never written whole by the AI) and exported as PDF, Word, Markdown, LaTeX, HTML or plain text, single-column so applicant tracking systems can read them.
+- **AI:** an LLM through the course's Glassroom proxy. Every AI call goes through one module, the replies are structured JSON checked before use, and each task uses the cheapest model that did it well (Sonnet for text that goes to an employer, Haiku or Gemini Flash-Lite for reviews and practice). Each account has a daily AI budget.
+
+### The APIs
+
+Every one of these was new to me on this project:
+
+- **Glassroom (LLM):** the large language model behind every AI feature: reviews, rewrites, the Resume Interview, cover letters, and pitch and interview feedback.
+- **LanguageTool:** checks spelling and grammar in resume bullets. Only the text being checked is sent.
+- **Google PageSpeed Insights:** measures a portfolio site's speed, accessibility and mobile use. It receives only the site's URL.
+- **Job search APIs:** freehire.me (the main source: US jobs and internships from company hiring pages), plus Adzuna, Himalayas and Remotive. They get only the search words and location, never resume text, and the app ranks the results against your points.
+- **Sapling / GPTZero (optional):** a "how AI-like does this sound" check on your writing. It's off unless a key is set.
+- **Web Speech API (in the browser):** turns speech into text when you practice your elevator pitch or answer mock interview questions out loud, and reads interview questions aloud. Pace, pauses and filler words are then measured with rules, not AI.
+
+**Built with an AI coding agent:** I built ChambIAndo with Claude Code, working from a written contract (`CONTRACT.md`) that sets the product rules, the data model and the API. Changes to behavior went into the contract first, then into the code, with tests for every endpoint.
+
+## About me
+
+I'm **Carlos Ojeda de Silva**, an engineering student at [Harvey Mudd College](https://hmc.edu). I focus my learning on projects in mechanical design and computer science, from rockets and avionics to FPGAs and machine learning.
+
+[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/carlos-odes/){.btn .btn-outline-primary .btn-sm}
+[<i class="bi bi-github"></i> GitHub](https://github.com/cojedadesilva){.btn .btn-outline-primary .btn-sm}
+[<i class="bi bi-envelope"></i> Email me](mailto:cojedadesilva@g.hmc.edu){.btn .btn-outline-primary .btn-sm aria-label="Email Carlos at cojedadesilva@g.hmc.edu"}
+[<i class="bi bi-house"></i> More projects](../../index.qmd){.btn .btn-outline-primary .btn-sm}
