@@ -323,6 +323,8 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p><a href="https://chambiando.up.railway.app" class="btn btn-primary btn-lg" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Try it now!</a> &nbsp; Live at <a href="https://chambiando.up.railway.app" target="_blank" rel="noopener">chambiando.up.railway.app</a></p>
+<p>Signing up needs an access code: <a href="mailto:cojedadesilva@g.hmc.edu?subject=ChambIAndo%20access%20code">email me</a> and I’ll send you one.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled" title="At a glance">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -337,7 +339,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>What it is:</strong> a web app that helps students and early-career people with technical backgrounds apply to jobs. You keep one long <strong>Extended Resume</strong>, and the app turns it into a tailored resume, cover letter, elevator pitch and interview practice for each job.</li>
 <li><strong>Who it’s for:</strong> technical job seekers who apply to many jobs, especially people without industry connections.</li>
 <li><strong>The rule it never breaks:</strong> every AI-written line points back to something you wrote, and nothing changes until you accept it.</li>
-<li><strong>Built with:</strong> React + Vite, FastAPI, and a large language model (LLM) through Glassroom.</li>
+<li><strong>Built with:</strong> React + Vite, FastAPI, and a large language model (LLM) through Glassroom. It runs live from Docker on Railway, with a Postgres database.</li>
 <li><strong>Course:</strong> E190BO final project, Harvey Mudd College.</li>
 </ul>
 </div>
@@ -358,9 +360,16 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
 <ol type="1">
 <li><strong>Build your Extended Resume once.</strong> Upload an old resume (PDF, Word or text) or type your experience. It can be longer than one page. The app splits it into separate points, and you check each one before it’s saved.</li>
-<li><strong>Add a job.</strong> Paste a job description or find one with the built-in job search. The app shows how well your points match it.</li>
-<li><strong>Get the material for that job.</strong> A one-page tailored resume, a cover letter in your own voice, an elevator pitch to practice out loud, and a mock interview with feedback on each answer.</li>
+<li><strong>Add a job.</strong> Paste the posting’s link and the app fills in the company, role, location, pay and description for you to check (no AI: it reads Greenhouse, Lever and Ashby postings through their public APIs, and other pages from their job data or text). You can also type the job in. The app shows how well your points match it.</li>
+<li><strong>Get the material for that job.</strong> A one-page tailored resume and a cover letter in your own voice, each one click away from the job on the Home page, with a PDF download of each.</li>
 </ol>
+<p>Home is the center of the app: upload a resume, open the Extended Resume and the portfolio check, answer “Is your resume easy to understand?” (the Resume Interview), and see every job you’re interested in with its resume and cover letter. A dot on a job or tile shows when an AI task there is running or has finished, and a red box marks a cover letter that reads as AI-written.</p>
+<ul>
+<li><strong>Resume Builder:</strong> keeps a library of resumes: one per job plus as many general ones as you want, each with a name and one of five templates (classic, modern, traditional, compact, minimal). Every template stays single-column for applicant tracking systems. You can copy a resume, drag points into your own order, and each one reopens on the step you left it.</li>
+<li><strong>Cover Letter:</strong> the app first asks you 4–5 questions about the job (why this company, a story for its top need, a connection, a gap), then writes a full draft or a skeleton with blanks for you to fill, built on your answers. You can paste the company’s About page, reuse answers you wrote for similar jobs, and see a “sounds like my resume” meter so the letter doesn’t just retell your bullets. Mark the version you sent, and download it as PDF, Word, Markdown, LaTeX, HTML or plain text.</li>
+<li><strong>Experimental features:</strong> job search, writing samples, an elevator pitch to practice out loud, a mock interview with feedback on each answer, and a LinkedIn profile check (from LinkedIn’s “Save to PDF” or pasted text; LinkedIn is never scraped). They work, but are still being tested.</li>
+<li><strong>Account:</strong> change your details and password, sign out other browsers, export all your data as a file and restore it later, or delete chosen data or the whole account.</li>
+</ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/AIResumeReview.png" class="img-fluid figure-img" alt="ChambIAndo's Extended Resume page on the AI review tab. It shows a score of 78/100 with 14 open flags, a short summary of the resume's strengths and weaknesses, and a high-priority grammar flag saying bullet 21 cuts off mid-sentence, with a box to add missing details and Edit and AI rewrite buttons. A side panel offers a LanguageTool spelling and grammar check and explains that nothing changes until the user saves."></p>
@@ -388,7 +397,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Writes cover letters in your voice</strong>, using your writing samples, your resume and your own answers about the company.</li>
 <li><strong>Gives feedback</strong> on your elevator pitch, your mock interview answers, your portfolio site and your LinkedIn profile.</li>
 </ul>
-<p>It is not allowed to invent experience. If a rewrite has a number that isn’t in your own material, the app rejects it. Names and tools you never mentioned get a “⚠ Check” flag for you to confirm. AI suggestions sit as proposals until you accept them.</p>
+<p>It is not allowed to invent experience. If a rewrite has a number that isn’t in your own material, the app rejects it. Names and tools you never mentioned get a “⚠ Check” flag for you to confirm, and anything a cover letter takes only from the job posting is marked “Only in the job posting”. AI suggestions sit as proposals until you accept them.</p>
 </section>
 </section>
 <section id="how-it-got-here" class="level2">
@@ -411,18 +420,18 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="how-its-built" class="level2">
 <h2 class="anchored" data-anchor-id="how-its-built">How it’s built</h2>
-<div role="img" aria-label="Diagram: the browser (React frontend) talks only to the FastAPI backend. The backend stores data in a database (SQLite or Postgres), sends all AI requests through one module to an LLM through Glassroom, and calls outside APIs: LanguageTool for grammar, Google PageSpeed Insights for portfolio sites, job search APIs, and an optional AI-writing check (Sapling or GPTZero). In the browser, the Web Speech API handles dictation and reading aloud.">
+<div role="img" aria-label="Diagram: the browser (React frontend) talks only to the FastAPI backend, which runs in a Docker container on Railway. The backend stores data in a database (SQLite in development, Postgres on Railway), sends all AI requests through one module to an LLM through Glassroom, and calls outside APIs: LanguageTool for grammar, Google PageSpeed Insights for portfolio sites, job search APIs, job posting APIs (Greenhouse, Lever, Ashby), and an optional AI-writing check (Sapling or GPTZero). In the browser, the Web Speech API handles dictation and reading aloud.">
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
 <pre class="mermaid mermaid-js">flowchart TD
-  B["Browser&lt;br/&gt;React + Vite"] --&gt;|"/api only"| API["FastAPI backend"]
+  B["Browser&lt;br/&gt;React + Vite"] --&gt;|"/api only"| API["FastAPI backend&lt;br/&gt;(Docker on Railway)"]
   API --&gt; DB[("SQLite / Postgres")]
   API --&gt; LLM["llm.py&lt;br/&gt;(the only AI module)"]
   LLM --&gt; C["Glassroom&lt;br/&gt;(LLM)"]
-  API --&gt; EXT["LanguageTool · PageSpeed Insights&lt;br/&gt;job search · Sapling / GPTZero"]
+  API --&gt; EXT["LanguageTool · PageSpeed Insights&lt;br/&gt;job search · job posting import&lt;br/&gt;Sapling / GPTZero"]
   B -.-&gt; SP["Web Speech API&lt;br/&gt;(in the browser)"]
 </pre>
 </div>
@@ -433,7 +442,9 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <ul>
 <li><strong>Frontend:</strong> React 18 + Vite, plain CSS. The browser only ever talks to the app’s own <code>/api</code>; it never calls the AI or outside services directly.</li>
-<li><strong>Backend:</strong> Python, FastAPI and SQLModel, with SQLite in development and Postgres in Docker. Resumes are filled into templates (never written whole by the AI) and exported as PDF, Word, Markdown, LaTeX, HTML or plain text, single-column so applicant tracking systems can read them.</li>
+<li><strong>Backend:</strong> Python, FastAPI and SQLModel, with SQLite in development and Postgres in Docker and on Railway. Resumes and cover letters are filled into templates (never written whole by the AI) and exported as PDF, Word, Markdown, LaTeX, HTML or plain text, single-column so applicant tracking systems can read them.</li>
+<li><strong>Deployment:</strong> one Docker image builds the React frontend and serves it from the FastAPI server on a single port, running on Railway with a Postgres database.</li>
+<li><strong>Accounts and limits:</strong> email and password accounts, with sign-in needed for every feature, an access code for sign-up, limits on sign-ups and wrong passwords, and a check on every request that changes data. Each account has its own data only, and a site-wide daily AI cap sits above each account’s budget.</li>
 <li><strong>AI:</strong> an LLM through the course’s Glassroom proxy. Every AI call goes through one module, the replies are structured JSON checked before use, and each task uses the cheapest model that did it well (Sonnet for text that goes to an employer, Haiku or Gemini Flash-Lite for reviews and practice). Each account has a daily AI budget.</li>
 </ul>
 <section id="the-apis" class="level3">
@@ -443,6 +454,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Glassroom (LLM):</strong> the large language model behind every AI feature: reviews, rewrites, the Resume Interview, cover letters, and pitch and interview feedback.</li>
 <li><strong>LanguageTool:</strong> checks spelling and grammar in resume bullets. Only the text being checked is sent.</li>
 <li><strong>Google PageSpeed Insights:</strong> measures a portfolio site’s speed, accessibility and mobile use. It receives only the site’s URL.</li>
+<li><strong>Job posting APIs (Greenhouse, Lever, Ashby):</strong> fill in a job from its posting link. For other sites the app reads the page’s job data or text instead. No AI is used.</li>
 <li><strong>Job search APIs:</strong> freehire.me (the main source: US jobs and internships from company hiring pages), plus Adzuna, Himalayas and Remotive. They get only the search words and location, never resume text, and the app ranks the results against your points.</li>
 <li><strong>Sapling / GPTZero (optional):</strong> a “how AI-like does this sound” check on your writing. It’s off unless a key is set.</li>
 <li><strong>Web Speech API (in the browser):</strong> turns speech into text when you practice your elevator pitch or answer mock interview questions out loud, and reads interview questions aloud. Pace, pauses and filler words are then measured with rules, not AI.</li>
